@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แบบประเมินเพื่อนร่วมกลุ่ม - การฝึกประสบการณ์การจัดการขยะ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap');
+        body {
+            font-family: 'Prompt', sans-serif;
+            background-color: #f0fdf4; /* Light green background */
+        }
+        .radio-custom {
+            width: 1.25rem;
+            height: 1.25rem;
+            accent-color: #16a34a; /* Tailwind green-600 */
+        }
+    </style>
+</head>
+<body class="text-gray-800 pb-12">
+
+    <!-- Header -->
+    <div class="bg-green-600 text-white py-6 shadow-md">
+        <div class="max-w-4xl mx-auto px-4 text-center">
+            <h1 class="text-2xl md:text-3xl font-bold mb-2"><i class="fas fa-leaf mr-2"></i> แบบประเมินเพื่อนร่วมกลุ่ม</h1>
+            <p class="text-green-100 text-sm md:text-base">การฝึกประสบการณ์การจัดการขยะ</p>
+        </div>
+    </div>
+
+    <div class="max-w-4xl mx-auto px-4 mt-8">
+        <!-- Instructions Card -->
+        <div class="bg-white rounded-xl shadow-md p-6 mb-6 border-l-4 border-green-500">
+            <h2 class="text-lg font-semibold text-green-700 mb-2">คำชี้แจง</h2>
+            <p class="text-sm text-gray-600 mb-4">
+                แบบประเมินนี้จัดทำขึ้นเพื่อให้นักศึกษาประเมินการทำงานของเพื่อนในกลุ่มเดียวกัน ว่ามีการให้ความร่วมมือและช่วยเหลือกันในการทำงานมากน้อยเพียงใด ข้อมูลนี้จะเป็นความลับ
+            </p>
+            <div class="bg-green-50 p-4 rounded-lg text-sm">
+                <p class="font-semibold mb-1">เกณฑ์การให้คะแนน:</p>
+                <ul class="list-none space-y-1 text-gray-700">
+                    <li><span class="inline-block w-6 text-center font-bold text-green-600">5</span> = ดีเยี่ยม (ช่วยเหลืองานเป็นอย่างดี/เป็นผู้นำ)</li>
+                    <li><span class="inline-block w-6 text-center font-bold text-green-600">4</span> = ดี (ให้ความร่วมมือดี)</li>
+                    <li><span class="inline-block w-6 text-center font-bold text-yellow-500">3</span> = ปานกลาง (ช่วยเหลืองานบ้าง)</li>
+                    <li><span class="inline-block w-6 text-center font-bold text-orange-500">2</span> = น้อย (ไม่ค่อยช่วยงาน ต้องคอยเตือน)</li>
+                    <li><span class="inline-block w-6 text-center font-bold text-red-500">1</span> = ต้องปรับปรุง (ไม่ช่วยงานเลย/เอาเปรียบเพื่อน)</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Main Form -->
+        <form id="evaluationForm" class="bg-white rounded-xl shadow-md p-6 mb-8">
+            
+            <!-- Section 1: Evaluator Info -->
+            <div class="mb-6">
+                <h3 class="text-xl font-semibold mb-4 border-b pb-2"><i class="fas fa-user-edit text-green-600 mr-2"></i>ข้อมูลผู้ประเมิน</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">รหัสนักศึกษา *</label>
+                        <input type="text" id="evaluatorId" required pattern="[0-9]{7}" maxlength="7" minlength="7" title="กรุณากรอกรหัสนักศึกษาให้ครบ 7 หลัก" placeholder="เช่น 6727000" 
+                               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent outline-none transition">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">ชื่อ-นามสกุล *</label>
+                        <input type="text" id="evaluatorName" required placeholder="เช่น นายเรียนดี รักเรียน" 
+                               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent outline-none transition">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">เลือกกลุ่มของคุณ *</label>
+                        <select id="groupSelect" required 
+                                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent outline-none transition bg-white">
+                            <option value="">-- กรุณาเลือกกลุ่ม --</option>
+                            <!-- Options populated by JS -->
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 2: Evaluation Table (Hidden initially) -->
+            <div id="evaluationSection" class="hidden animate-fade-in-down">
+                <h3 class="text-xl font-semibold mb-4 border-b pb-2"><i class="fas fa-users text-green-600 mr-2"></i>ประเมินสมาชิกในกลุ่ม</h3>
+                <p class="text-sm text-gray-500 mb-4">กรุณาให้คะแนนสมาชิกทุกคนในกลุ่ม (สามารถประเมินตนเองได้)</p>
+                
+                <div id="membersContainer" class="space-y-6">
+                    <!-- Member evaluation cards populated by JS -->
+                </div>
+
+                <div class="mt-8 text-center">
+                    <button type="submit" class="bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-8 rounded-full shadow-lg transform transition hover:scale-105">
+                        <i class="fas fa-paper-plane mr-2"></i> ส่งผลการประเมิน
+                    </button>
+                </div>
+            </div>
+        </form>
+
+        <!-- Success Message (Hidden initially) -->
+        <div id="successMessage" class="hidden bg-white rounded-xl shadow-md p-8 text-center animate-fade-in-down">
+            <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <i class="fas fa-check text-4xl text-green-500"></i>
+            </div>
+            <h2 class="text-2xl font-bold text-gray-800 mb-2">บันทึกข้อมูลสำเร็จ!</h2>
+            <p class="text-gray-600 mb-6">ขอบคุณที่ให้ความร่วมมือในการประเมินเพื่อนร่วมกลุ่มครับ</p>
+            <button onclick="location.reload()" class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-2 px-6 rounded-lg transition">
+                ประเมินอีกครั้ง (สำหรับคนต่อไป)
+            </button>
+        </div>
+
+        <!-- Admin Section -->
+        <div class="mt-12 pt-6 border-t border-green-200">
+            <div class="bg-gray-50 rounded-lg p-4 border border-gray-200 flex flex-col sm:flex-row items-center justify-between">
+                <div>
+                    <h4 class="text-sm font-bold text-gray-700"><i class="fas fa-lock text-gray-400 mr-1"></i> ส่วนสำหรับผู้ดูแลระบบ (Admin)</h4>
+                    <p class="text-xs text-gray-500">ดาวน์โหลดข้อมูลผู้ที่ประเมินแล้วทั้งหมด</p>
+                </div>
+                <button onclick="downloadCSV()" class="mt-3 sm:mt-0 bg-indigo-600 hover:bg-indigo-700 text-white text-sm py-2 px-4 rounded shadow transition">
+                    <i class="fas fa-file-excel mr-1"></i> ดาวน์โหลดผลประเมิน (.csv)
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Data & Application Logic -->
+    <script>
+        // 1. Data Structure based on provided lists
+        const groupsData = [
+            { 
+                id: 'G1',
+                title: '1. กลุ่ม รักษ์ (โลก) เริ่มจากเรา', 
+                members: ['6727003 ขัตติยา แค่มพิบูล', '6727019 งามพิศ ผาริโน', '6727022 จิรัตติกานต์ นนยะโส', '6727024 ชัยอนันต์ สายจันหอม', '6727026 ณัฐชญาพร ไสยรส', '6727016 พิมพ์ชนก โสนะชัย', '6727011 ธนวัฒน์ กลางประพันธุ์', '6727017 วณิศรา โพธิ์อำไพ', '6727021 จิรภิญญา คำชุมภู', '6727039 รุซนาณี ดีสะเอะ', '6727025 ซัลวา หะมะ', '6727044 สุธีกานต์ อาจขาว'] 
+            },
+            { 
+                id: 'G2',
+                title: '2. กลุ่ม สภาอัศวินไร้ขยะ', 
+                members: ['6727062 นูรา หะยีสะมะแอ', '6727023 ชนัญธิดา พรมโสภา', '6727085 อาวาติฟ บูละ', '6727043 ศุภิสรา ขาวดา', '6727033 ปวิชญ์ อินทร์จันดา', '6727014 พณณกร ธรรมวิเศษ', '6727059 นวนันท์ เลือดขุนทด', '6727072 สิริการย์ กรีโส', '6727040 วรกานต์ แสงอุ่น', '6727084 สุชญา ภูสีฤทธิ์', '6727035 ฟาติน กะจิ'] 
+            },
+            { 
+                id: 'G3',
+                title: '3. กลุ่ม Trashformers', 
+                members: ['6727061 นิธิพร พุดชา', '6727007 ฐิตารีย์ บำรุง', '6727009 ทักษ์ดนัย เรืองอร่าม', '6727013 ปุญณพัฒน์ พรมเย็น', '6727037 ภัทธริยา มาโยธา', '6727042 ศศิลักษณ์ ดุลย์ชูประภา', '6727046 อรปรียา ชำนิ', '6727029 นภัสวรรณ ภูทองบ่อ', '6727032 ปรณัญญา เบ้าคำ', '6727041 วรรณวิภา อรุณรัตนวงศ์', '6727081 มิสบะห์ มามะ'] 
+            },
+            { 
+                id: 'G4',
+                title: '4. กลุ่ม Greenup', 
+                members: ['6727050 ณัฐชยา เทพมณฑา', '6727005 ชลิตา โยธะชัย', '6727010 ธนภรณ์ โยมไธสง', '6727015 พรนภัส นาคสด', '6727027 ตักวาย์ เจะมามะ', '6727047 อีหมาน แวหะมะ', '6727053 ทรงพร มาตรวิจิตร์', '6727070 ลลิตา ปั้นประดิษฐ์', '6727074 กัญณัฐ ผาดไธสง', '6727077 ทัศนีม อาแว', '6727078 นาซีบะห์ สาเมาะ', '6727079 ภัทรศิกาณฑ์ จุนแสง'] 
+            },
+            { 
+                id: 'G5',
+                title: '5. กลุ่ม Green Guardians', 
+                members: ['6727038 มูฮัมหมัดอิกบาล สือรี', '6727002 กฤติยา โฮตา', '6727008 ณัฐนิชา บุตตะคาม', '6727012 ธัญญาภรณ์ อาชีวปาริสุทธิ', '6727030 นันทิกานต์ ภารถวิล', '6727031 ปนัดดา รสโอชา', '6727036 ภัททกา บางประอินทร์', '6727049 ชวนากร พลารักษ์', '6727054 ทองประกาย สินสมบัติ', '6727004 ชนัชชา จำรูญศรี', '6727067 พิชญ์นันท์ พันธ์แก่น'] 
+            }
+        ];
+
+        // 1.5 Evaluation Criteria (หัวข้อการประเมิน)
+        const criteriaList = [
+            { id: 'q1', text: '1. ความรับผิดชอบต่องานที่ได้รับมอบหมาย' },
+            { id: 'q2', text: '2. การให้ความร่วมมือและการทำงานเป็นทีม' },
+            { id: 'q3', text: '3. การรับฟังความคิดเห็นและการสื่อสาร' },
+            { id: 'q4', text: '4. การตรงต่อเวลาและการเข้าร่วมกิจกรรม' }
+        ];
+
+        // 2. Initialize Page
+        document.addEventListener('DOMContentLoaded', () => {
+            const select = document.getElementById('groupSelect');
+            groupsData.forEach(group => {
+                const option = document.createElement('option');
+                option.value = group.id;
+                option.textContent = group.title;
+                select.appendChild(option);
+            });
+        });
+
+        // 3. Handle Group Selection Change
+        document.getElementById('groupSelect').addEventListener('change', function(e) {
+            const selectedGroupId = e.target.value;
+            const evalSection = document.getElementById('evaluationSection');
+            const container = document.getElementById('membersContainer');
+            
+            container.innerHTML = ''; // Clear previous
+
+            if (selectedGroupId) {
+                const group = groupsData.find(g => g.id === selectedGroupId);
+                
+                group.members.forEach((member, index) => {
+                    // Create a card for each member
+                    const card = document.createElement('div');
+                    card.className = 'bg-gray-50 rounded-xl border border-gray-200 p-4 shadow-sm';
+                    
+                    let cardHtml = `
+                        <h4 class="font-bold text-lg text-green-800 mb-3 pb-2 border-b border-gray-200">
+                            <i class="fas fa-user-circle mr-2 text-gray-400"></i>${member}
+                        </h4>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm text-left min-w-[500px]">
+                                <thead class="text-xs text-gray-600 bg-gray-200/50">
+                                    <tr>
+                                        <th class="px-3 py-2">หัวข้อการประเมิน</th>
+                                        <th class="px-1 py-2 text-center w-12 text-green-600" title="ดีเยี่ยม">5</th>
+                                        <th class="px-1 py-2 text-center w-12 text-green-500" title="ดี">4</th>
+                                        <th class="px-1 py-2 text-center w-12 text-yellow-500" title="ปานกลาง">3</th>
+                                        <th class="px-1 py-2 text-center w-12 text-orange-500" title="น้อย">2</th>
+                                        <th class="px-1 py-2 text-center w-12 text-red-500" title="ต้องปรับปรุง">1</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                    `;
+
+                    // Generate rows for each criteria
+                    criteriaList.forEach((crit, cIndex) => {
+                        cardHtml += `<tr class="border-b border-gray-100 last:border-0 hover:bg-white transition">
+                            <td class="px-3 py-3 text-gray-700">${crit.text}</td>`;
+                        for (let i = 5; i >= 1; i--) {
+                            cardHtml += `
+                                <td class="px-1 py-3 text-center">
+                                    <input type="radio" name="eval_${index}_${crit.id}" value="${i}" required class="radio-custom cursor-pointer">
+                                </td>
+                            `;
+                        }
+                        cardHtml += `</tr>`;
+                    });
+
+                    cardHtml += `
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="mt-4 bg-white p-3 rounded border border-gray-200">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">ข้อเสนอแนะเพิ่มเติมสำหรับเพื่อนคนนี้ (ถ้ามี)</label>
+                            <textarea name="comment_${index}" rows="2" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent outline-none transition" placeholder="พิมพ์ข้อเสนอแนะที่นี่..."></textarea>
+                        </div>
+                    `;
+                    
+                    card.innerHTML = cardHtml;
+                    container.appendChild(card);
+                });
+
+                evalSection.classList.remove('hidden');
+            } else {
+                evalSection.classList.add('hidden');
+            }
+        });
+
+        // 4. Handle Form Submission
+        document.getElementById('evaluationForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const evaluatorId = document.getElementById('evaluatorId').value;
+            const evaluatorName = document.getElementById('evaluatorName').value;
+            const groupId = document.getElementById('groupSelect').value;
+            const groupTitle = groupsData.find(g => g.id === groupId).title;
+            const groupMembers = groupsData.find(g => g.id === groupId).members;
+
+            const results = [];
+            const timestamp = new Date().toLocaleString('th-TH');
+
+            groupMembers.forEach((member, index) => {
+                let scores = {};
+                let totalScore = 0;
+                
+                criteriaList.forEach(crit => {
+                    const val = document.querySelector(`input[name="eval_${index}_${crit.id}"]:checked`).value;
+                    scores[crit.id] = parseInt(val);
+                    totalScore += parseInt(val);
+                });
+
+                const memberComment = document.querySelector(`textarea[name="comment_${index}"]`).value;
+
+                results.push({
+                    timestamp: timestamp,
+                    evaluatorId: evaluatorId,
+                    evaluatorName: evaluatorName,
+                    group: groupTitle,
+                    evaluatedMember: member,
+                    scores: scores,
+                    totalScore: totalScore,
+                    comments: memberComment
+                });
+            });
+
+            // Save to LocalStorage for simulation (Changed Key to avoid conflicts)
+            let existingData = JSON.parse(localStorage.getItem('peerEvalsMulti')) || [];
+            existingData = existingData.concat(results);
+            localStorage.setItem('peerEvalsMulti', JSON.stringify(existingData));
+
+            // UI Update
+            document.getElementById('evaluationForm').classList.add('hidden');
+            document.getElementById('successMessage').classList.remove('hidden');
+            
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        // 5. Admin: Download CSV functionality
+        function downloadCSV() {
+            const password = prompt("🔒 ส่วนของ Admin: กรุณาใส่รหัสผ่านเพื่อดาวน์โหลดผลประเมิน");
+            
+            if (password === null) {
+                return; // User clicked Cancel
+            }
+            
+            if (password !== "admin12345") {
+                alert("❌ รหัสผ่านไม่ถูกต้อง!");
+                return;
+            }
+
+            const data = JSON.parse(localStorage.getItem('peerEvalsMulti'));
+            if (!data || data.length === 0) {
+                alert('ยังไม่มีข้อมูลการประเมินในระบบ');
+                return;
+            }
+
+            // CSV Header (Support Thai encoding with BOM)
+            let csvContent = "\uFEFF"; 
+            
+            // Generate dynamic headers based on criteria
+            let criteriaHeaders = criteriaList.map(c => c.text).join(',');
+            csvContent += `วัน-เวลา,รหัสผู้ประเมิน,ชื่อผู้ประเมิน,กลุ่ม,ชื่อผู้ถูกประเมิน,${criteriaHeaders},คะแนนรวม,ข้อเสนอแนะ\n`;
+
+            data.forEach(row => {
+                // Escape quotes and commas in comments
+                let safeComment = row.comments ? `"${row.comments.replace(/"/g, '""')}"` : '""';
+                
+                let scoresCSV = criteriaList.map(c => row.scores[c.id]).join(',');
+                
+                let rowData = `"${row.timestamp}","${row.evaluatorId}","${row.evaluatorName}","${row.group}","${row.evaluatedMember}",${scoresCSV},"${row.totalScore}",${safeComment}`;
+                csvContent += rowData + "\n";
+            });
+
+            // Create Blob and trigger download
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement("a");
+            const url = URL.createObjectURL(blob);
+            
+            link.setAttribute("href", url);
+            link.setAttribute("download", `ผลประเมินกลุ่ม_แบบละเอียด_${new Date().getTime()}.csv`);
+            link.style.visibility = 'hidden';
+            
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+    </script>
+</body>
+</html>
